@@ -71,7 +71,7 @@ def structured_sql_search(role: Optional[str] = None, location: Optional[str] = 
             query = query.filter(Profile.location == location)
         if exclude_projects:
             for project in exclude_projects:
-                query = query.filter(not_(Profile.projects.contains(project)))
+                query = query.filter(not(Profile.projects.contains(project)))
         
         results = query.all()
         return [p.full_name for p in results]

@@ -10,6 +10,8 @@ from langchain.agents import AgentExecutor, create_openai_tools_agent
 from databases.database import SessionLocal
 from models.model import Profile
 from services.rag_service import get_rag_chain
+from services.manage_sessions import get_or_create_session,load_messages,save_message
+
 
 @st.cache_resource
 def load_and_get_retriever():
@@ -57,6 +59,7 @@ Decision rules:
 ])
 
 def run_explorer_mode():
+    session_id = get_or_create_session('explorer')
     st.header("Explorer mode: Smart search across profiles and the web")
     
     # Check for available profiles to avoid RAG/tool errors
@@ -71,6 +74,7 @@ def run_explorer_mode():
 
     # Chat interface
     if "explorer_messages" not in st.session_state:
+        st.session_state.creator_messages = load_messages(session_id)
         st.session_state.explorer_messages = []
 
     for msg in st.session_state.explorer_messages:
@@ -78,11 +82,12 @@ def run_explorer_mode():
 
     if user_input := st.chat_input("Ask your question..."):
         st.session_state.explorer_messages.append({"role": "user", "content": user_input})
+        save_message(session_id, 'human', user_input)
         st.chat_message("user").write(user_input)
 
         with st.spinner("Agent is reasoning and searching..."):
             response = agent_executor.invoke({"input": user_input})
             ai_response = response["output"]
-            
+            save_message(session_id, 'ai', ai_response)
             st.session_state.explorer_messages.append({"role": "assistant", "content": ai_response})
             st.chat_message("assistant").write(ai_response)

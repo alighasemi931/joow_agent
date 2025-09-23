@@ -17,12 +17,12 @@ def export_profile(full_name: str) -> str:
         profile = db.query(Profile).filter(Profile.full_name == full_name).first()
         if not profile:
             return f"No profile found with the name '{full_name}'."
-        
+        skill_names = [skill.name for skill in profile.skills]
         profile_dict = {
             "full_name": profile.full_name,
             "headline": profile.headline,
             "summary": profile.summary,
-            "skills": profile.skills.split(", ")
+            "skills": skill_names
         }
         # Return as a JSON string
         return json.dumps(profile_dict, indent=2, ensure_ascii=False)

@@ -1,4 +1,4 @@
-from models.model import Profile
+from models.model import Profile, Skill
 from databases.database import SessionLocal
 import json
 from sqlalchemy.orm import Session
@@ -16,16 +16,14 @@ def save_profile(full_name: str, headline: str, summary: str, skills: list[str])
     try:
         db: Session = SessionLocal()
         
-        # Convert the list of skills into a single string for storage
-        skills_str = ", ".join(skills)
         
         new_profile = Profile(
             full_name=full_name,
             headline=headline,
-            summary=summary,
-            skills=skills_str
+            summary=summary
         )
-        
+        skill_objects = [Skill(name=skill_name) for skill_name in skills]
+        new_profile.skills = skill_objects
         db.add(new_profile)
         db.commit()
         db.refresh(new_profile)
